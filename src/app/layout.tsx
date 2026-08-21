@@ -10,7 +10,10 @@ export const metadata: Metadata = {
   icons: [
     { rel: 'icon', url: '/favicon.ico' },
     { rel: 'icon', url: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
-    { rel: 'apple-touch-icon', url: '/logo.png', type: 'image/png' },
+    { rel: 'icon', url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    { rel: 'icon', url: '/favicon-192.png', sizes: '192x192', type: 'image/png' },
+    { rel: 'icon', url: '/favicon.png', sizes: '512x512', type: 'image/png' },
+    { rel: 'apple-touch-icon', url: '/apple-touch-icon.png', sizes: '512x512', type: 'image/png' },
   ],
 };
 export default function RootLayout({
