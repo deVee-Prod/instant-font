@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Copy, RotateCcw, Type } from "lucide-react";
+import { Check, ChevronDown, Copy, RotateCcw } from "lucide-react";
 import { fontStyles } from "./font-styles";
 
 const PREVIEW_SAMPLE = "Abc 123";
@@ -38,7 +38,7 @@ export default function InstantFontApp() {
 
   const selectedStyle = fontStyles.find((s) => s.id === selectedStyleId) ?? fontStyles[0];
   const convertedText = useMemo(() => selectedStyle.convert(text), [selectedStyle, text]);
-  const previewSource = text.trim().slice(0, 10) || PREVIEW_SAMPLE;
+  const previewSource = text.trim().slice(0, 12) || PREVIEW_SAMPLE;
 
   const handleCopy = async () => {
     if (!convertedText) return;
@@ -50,6 +50,7 @@ export default function InstantFontApp() {
   const clearText = () => {
     setText("");
     setSelectedStyleId(fontStyles[0].id);
+    setIsDropdownOpen(false);
   };
 
   return (
@@ -68,48 +69,24 @@ export default function InstantFontApp() {
 
       <main className="flex-1 flex items-center justify-center p-6 relative z-10">
         <div className="w-full max-w-xl bg-white/[0.03] backdrop-blur-3xl rounded-[2.5rem] p-6 md:p-10 border border-white/5 shadow-2xl relative z-20">
-          <div className="flex flex-col items-center gap-6 md:gap-8">
+          <div className="flex flex-col items-center gap-6">
 
-            <div className="flex flex-col items-center justify-center w-full">
-              {text ? (
-                <div className="flex flex-col items-center w-full">
-                  <div className="w-full min-h-[120px] bg-white/5 border border-white/10 rounded-2xl p-6 flex items-center justify-center text-center">
-                    <span className="text-xl md:text-2xl font-normal text-white break-all drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-                      {convertedText}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={clearText}
-                    className="mt-6 flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all group"
-                  >
-                    <RotateCcw className="h-3 w-3 text-[#3b82f6] group-hover:rotate-[-45deg] transition-transform" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Clear</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="relative w-full group">
-                  <textarea
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder="Type your text here..."
-                    className="w-full bg-[#151515] hover:bg-[#3b82f6]/5 border-2 border-dashed border-white/10 hover:border-[#3b82f6]/40 rounded-2xl p-8 md:p-12 text-sm outline-none focus:border-[#3b82f6] transition-all duration-500 resize-none placeholder:text-transparent text-white text-center min-h-[180px] z-20 relative"
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none transition-all duration-500">
-                    <div className="w-20 h-20 rounded-full flex items-center justify-center transition-all bg-[#151515] group-hover:scale-105 mb-4">
-                      <Type className="w-8 h-8 text-[#3b82f6]" />
-                    </div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 text-center leading-relaxed">
-                      Type text to convert
-                    </p>
-                  </div>
-                </div>
-              )}
+            {/* Input — stays mounted so typing is never interrupted */}
+            <div className="w-full">
+              <label className="mb-2 block px-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/25">
+                Your Text
+              </label>
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={2}
+                autoFocus
+                placeholder="Type your text here..."
+                className="w-full bg-[#151515] hover:bg-[#3b82f6]/5 border-2 border-dashed border-white/10 hover:border-[#3b82f6]/40 rounded-2xl p-5 text-base outline-none focus:border-[#3b82f6] transition-all duration-500 resize-none text-white text-center min-h-[96px] placeholder:text-gray-600"
+              />
             </div>
 
-            <div className="h-px w-full bg-white/5" />
-
-            {/* Font style dropdown */}
+            {/* Style dropdown — every row previews the typed text in that style */}
             <div className="relative w-full">
               <button
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -123,7 +100,7 @@ export default function InstantFontApp() {
               </button>
 
               {isDropdownOpen && (
-                <div className="absolute left-0 bottom-full z-30 mb-2 w-full max-h-64 overflow-y-auto overflow-x-hidden rounded-xl border border-white/10 bg-[#181818] shadow-2xl custom-scrollbar">
+                <div className="absolute left-0 top-full z-30 mt-2 w-full max-h-72 overflow-y-auto overflow-x-hidden rounded-xl border border-white/10 bg-[#181818] shadow-2xl custom-scrollbar">
                   {fontStyles.map((s) => (
                     <button
                       key={s.id}
@@ -132,13 +109,24 @@ export default function InstantFontApp() {
                         selectedStyleId === s.id ? "text-[#3b82f6]" : "text-white/60"
                       }`}
                     >
-                      <span className="text-[10px] font-bold uppercase tracking-widest shrink-0">{s.name}</span>
-                      <span className="text-sm text-white/70 truncate text-right" dir="ltr">
-                        {s.convert(previewSource)}
-                      </span>
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest">{s.name}</span>
+                      <span className="truncate text-right text-sm text-white/70">{s.convert(previewSource)}</span>
                     </button>
                   ))}
                 </div>
+              )}
+            </div>
+
+            {/* Result */}
+            <div className="w-full min-h-[110px] bg-white/5 border border-white/10 rounded-2xl p-6 flex items-center justify-center text-center">
+              {text ? (
+                <span className="text-xl md:text-2xl font-normal text-white break-all drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+                  {convertedText}
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-600">
+                  Your styled text appears here
+                </span>
               )}
             </div>
 
@@ -160,6 +148,14 @@ export default function InstantFontApp() {
                   </>
                 )}
               </div>
+            </button>
+
+            <button
+              onClick={clearText}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all group"
+            >
+              <RotateCcw className="h-3 w-3 text-[#3b82f6] group-hover:rotate-[-45deg] transition-transform" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Clear</span>
             </button>
 
           </div>
