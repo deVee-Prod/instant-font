@@ -56,7 +56,7 @@ export function DriftingGridBackground() {
   return (
     <div className="bg-drift-container">
       <div className="bg-drift-overlay-dark" />
-      <div className="bg-drift-glow-orange" />
+      <div className="bg-drift-glow-blue" />
       <div className="bg-drift-overlay-grad" />
       <div
         className="bg-drift-grid bg-drift-grid-animated"

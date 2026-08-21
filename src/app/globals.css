@@ -27,22 +27,19 @@ body {
   background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, transparent 40%, rgba(0,0,0,0.65) 100%);
   z-index: 3;
 }
-.bg-drift-glow-orange {
+.bg-drift-glow-blue {
   position: absolute;
   width: 200%; height: 200%;
   top: -50%; left: -50%;
-  background: radial-gradient(circle at center, rgba(255,106,0,0.14) 0%, transparent 45%);
+  background: radial-gradient(circle at center, rgba(59,130,246,0.15) 0%, transparent 45%);
   z-index: 3;
   pointer-events: none;
-  animation: orangeGlowFloat 26s ease-in-out infinite;
+  animation: blueGlowFloat 26s ease-in-out infinite;
 }
-@keyframes orangeGlowFloat {
+@keyframes blueGlowFloat {
   0%   { transform: translate(0%,   0%);  }
-  15%  { transform: translate(7%,  -7%);  }
-  30%  { transform: translate(-4%, -11%); }
-  50%  { transform: translate(-8%,  4%);  }
-  65%  { transform: translate(3%,   9%);  }
-  82%  { transform: translate(10%,  1%);  }
+  33%  { transform: translate(5%,  -8%);  }
+  66%  { transform: translate(-6%,  6%);  }
   100% { transform: translate(0%,   0%);  }
 }
 .bg-drift-grid {

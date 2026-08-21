@@ -11,8 +11,8 @@ const InstantFontApp = dynamic(() => import('./instant-font-app'), {
       gap: '16px'
     }}>
       <div style={{
-        width: 32, height: 32, border: '2px solid rgba(255,136,0,0.2)',
-        borderTop: '2px solid #FF8800', borderRadius: '50%',
+        width: 32, height: 32, border: '2px solid rgba(59,130,246,0.2)',
+        borderTop: '2px solid #3b82f6', borderRadius: '50%',
         animation: 'spin 0.8s linear infinite'
       }} />
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
@@ -43,8 +43,8 @@ export default function Page() {
             marginTop: '8px',
             padding: '14px 48px',
             background: 'transparent',
-            border: '1px solid rgba(255,136,0,0.3)',
-            color: '#FF8800',
+            border: '1px solid rgba(59,130,246,0.3)',
+            color: '#3b82f6',
             borderRadius: '16px',
             fontSize: '10px',
             letterSpacing: '0.2em',
