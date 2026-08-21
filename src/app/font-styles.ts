@@ -133,13 +133,32 @@ const FLIP: Table = {
   ';': '؛',
 };
 
+/** Halfwidth ASCII shifted into the fullwidth block. */
+const fullwidth = (text: string) =>
+  Array.from(text)
+    .map((c) => {
+      if (c === ' ') return '　';
+      const code = c.charCodeAt(0);
+      return code >= 0x21 && code <= 0x7e ? String.fromCharCode(code + 0xfee0) : c;
+    })
+    .join('');
+
+/** Drops a symbol between the letters of each word, e.g. m♡o♡o♡d. */
+const separated = (symbol: string) => (text: string) =>
+  text
+    .split(' ')
+    .map((word) => Array.from(word).join(symbol))
+    .join(' ');
+
 export type FontStyle = {
   id: string;
   name: string;
   convert: (text: string) => string;
+  /** "classic" is the set every generator shares; "extra" are the additions. */
+  group: 'classic' | 'extra';
 };
 
-export const fontStyles: FontStyle[] = [
+const CLASSIC_STYLES: Omit<FontStyle, 'group'>[] = [
   {
     id: 'squareFilled',
     name: 'Square Filled',
@@ -230,4 +249,84 @@ export const fontStyles: FontStyle[] = [
       )
     ),
   },
+];
+
+// Extras beyond the shared set. Every one of these is a plain single-code-point
+// swap from a long established Unicode block — no combining marks and no emoji
+// sequences — which is the kind Instagram leaves alone.
+const EXTRA_STYLES: Omit<FontStyle, 'group'>[] = [
+  { id: 'wide', name: 'Wide', convert: fullwidth },
+  {
+    id: 'carved',
+    name: 'Carved',
+    convert: translate(
+      glyphs('ᗩᗷᑕᗪᗴᖴᘜᕼᓰᒍᛕᒪᗰᑎᗝᑭᑫᖇᔕᖶᑌᐯᗯ᙭ᖻᘔ', 'ᗩᗷᑕᗪᗴᖴᘜᕼᓰᒍᛕᒪᗰᑎᗝᑭᑫᖇᔕᖶᑌᐯᗯ᙭ᖻᘔ')
+    ),
+  },
+  {
+    id: 'manga',
+    name: 'Manga',
+    convert: translate(glyphs('卂乃匚刀乇千厶卄工丁长乚从几ㄖ卩㔿尺丂丅凵ᐯ山乂丫乙', '卂乃匚刀乇千厶卄工丁长乚从几ㄖ卩㔿尺丂丅凵ᐯ山乂丫乙')),
+  },
+  {
+    id: 'currency',
+    name: 'Currency',
+    convert: translate(glyphs('₳฿₵ĐɆ₣₲ĦłJ₭Ⱡ₥₦Ø₱QɌ₴₮ɄV₩ӾɎⱫ', '₳฿₵ĐɆ₣₲ĦłJ₭Ⱡ₥₦Ø₱QɌ₴₮ɄV₩ӾɎⱫ')),
+  },
+  {
+    id: 'cyrillic',
+    name: 'Faux Cyrillic',
+    convert: translate(glyphs('АВСԀЕFGНІЈКLМИОРQЯЅТЦVШХУZ', 'авсԁеfgніјкlмиорqяѕтцvшхуz')),
+  },
+  {
+    id: 'greek',
+    name: 'Faux Greek',
+    convert: translate(glyphs('ΑΒΣΔΕΦΓΗΙΞΚΛΜΝΟΠΘΡΣΤΥΩΨΧƔΖ', 'αβςδεφγηιξκλμνοπθρστυωψχɣζ')),
+  },
+  {
+    id: 'squiggle',
+    name: 'Squiggle',
+    convert: translate(glyphs('ค๒ς๔єŦɠђเʝкl๓ภ๏ρợгรՇยνฬжყչ', 'ค๒ς๔єŦɠђเʝкl๓ภ๏ρợгรՇยνฬжყչ')),
+  },
+  {
+    id: 'runic',
+    name: 'Runic',
+    convert: translate(glyphs('ᚨᛒᚲᛞᛖᚠᚷᚺᛁᛃᚴᛚᛗᚾᛟᛈᛩᚱᛊᛏᚢᚡᚹᛪᛦᛉ', 'ᚨᛒᚲᛞᛖᚠᚷᚺᛁᛃᚴᛚᛗᚾᛟᛈᛩᚱᛊᛏᚢᚡᚹᛪᛦᛉ')),
+  },
+  {
+    id: 'dotted',
+    name: 'Dotted',
+    convert: translate(glyphs('ȦḂĊḊĖḞĠḢİJḲĿṀṄȮṖQṘṠṪUṾẆẊẎŻ', 'ȧḃċḋėḟġḣıjḳŀṁṅȯṗqṙṡṫuṿẇẋẏż')),
+  },
+  {
+    id: 'parenthesized',
+    name: 'Parenthesized',
+    convert: translate({
+      ...alphabet(0x249c, 0x249c),
+      ...digitsOnly('0⑴⑵⑶⑷⑸⑹⑺⑻⑼'),
+    }),
+  },
+  {
+    id: 'subscript',
+    name: 'Subscript',
+    convert: translate(glyphs('ₐbcdₑfgₕᵢⱼₖₗₘₙₒₚqᵣₛₜᵤᵥwₓyz', 'ₐbcdₑfgₕᵢⱼₖₗₘₙₒₚqᵣₛₜᵤᵥwₓyz', '₀₁₂₃₄₅₆₇₈₉')),
+  },
+  {
+    id: 'spaced',
+    name: 'Spaced Out',
+    convert: (text) =>
+      text
+        .split(' ')
+        .map((word) => Array.from(word).join(' '))
+        .join('   '),
+  },
+  { id: 'hearts', name: 'Hearts', convert: separated('♡') },
+  { id: 'stars', name: 'Stars', convert: separated('★') },
+  { id: 'sparkles', name: 'Sparkles', convert: separated('✧') },
+  { id: 'flowers', name: 'Flowers', convert: separated('✿') },
+];
+
+export const fontStyles: FontStyle[] = [
+  ...CLASSIC_STYLES.map((s) => ({ ...s, group: 'classic' as const })),
+  ...EXTRA_STYLES.map((s) => ({ ...s, group: 'extra' as const })),
 ];

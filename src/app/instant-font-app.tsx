@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Check, ChevronDown, Copy, RotateCcw } from "lucide-react";
 import { fontStyles, type FontStyle } from "./font-styles";
 
@@ -123,11 +123,17 @@ export default function InstantFontApp() {
                   <p className="sticky top-0 z-10 bg-[#181818] px-5 py-3 text-[9px] font-bold uppercase tracking-[0.25em] text-white/25">
                     {text ? "Tap a style to copy" : "Type some text first"}
                   </p>
-                  {fontStyles.map((s) => {
+                  {fontStyles.map((s, i) => {
                     const isCopied = copiedRowId === s.id;
+                    const startsExtras = s.group === "extra" && fontStyles[i - 1]?.group === "classic";
                     return (
+                      <Fragment key={s.id}>
+                      {startsExtras && (
+                        <p className="border-t border-white/5 px-5 pb-2 pt-4 text-[9px] font-bold uppercase tracking-[0.25em] text-white/25">
+                          More Styles
+                        </p>
+                      )}
                       <button
-                        key={s.id}
                         onClick={() => selectStyle(s)}
                         className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors ${
                           isCopied
@@ -147,6 +153,7 @@ export default function InstantFontApp() {
                           )}
                         </span>
                       </button>
+                      </Fragment>
                     );
                   })}
                 </div>
