@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, Copy, RotateCcw } from "lucide-react";
-import { fontStyles } from "./font-styles";
+import { fontStyles, type FontStyle } from "./font-styles";
 
 const PREVIEW_SAMPLE = "Abc 123";
 
@@ -35,6 +35,7 @@ export default function InstantFontApp() {
   const [selectedStyleId, setSelectedStyleId] = useState(fontStyles[0].id);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedRowId, setCopiedRowId] = useState<string | null>(null);
 
   const selectedStyle = fontStyles.find((s) => s.id === selectedStyleId) ?? fontStyles[0];
   const convertedText = useMemo(() => selectedStyle.convert(text), [selectedStyle, text]);
@@ -44,6 +45,24 @@ export default function InstantFontApp() {
     if (!convertedText) return;
     if (!(await writeToClipboard(convertedText))) return;
     setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  /** Picking a style copies it straight away — no second click needed. */
+  const selectStyle = async (style: FontStyle) => {
+    setSelectedStyleId(style.id);
+
+    if (!text || !(await writeToClipboard(style.convert(text)))) {
+      setIsDropdownOpen(false);
+      return;
+    }
+
+    setCopiedRowId(style.id);
+    setCopied(true);
+    setTimeout(() => {
+      setCopiedRowId(null);
+      setIsDropdownOpen(false);
+    }, 700);
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -101,18 +120,35 @@ export default function InstantFontApp() {
 
               {isDropdownOpen && (
                 <div className="absolute left-0 top-full z-30 mt-2 w-full max-h-72 overflow-y-auto overflow-x-hidden rounded-xl border border-white/10 bg-[#181818] shadow-2xl custom-scrollbar">
-                  {fontStyles.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => { setSelectedStyleId(s.id); setIsDropdownOpen(false); }}
-                      className={`flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-[#3b82f6]/10 ${
-                        selectedStyleId === s.id ? "text-[#3b82f6]" : "text-white/60"
-                      }`}
-                    >
-                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest">{s.name}</span>
-                      <span className="truncate text-right text-sm text-white/70">{s.convert(previewSource)}</span>
-                    </button>
-                  ))}
+                  <p className="sticky top-0 z-10 bg-[#181818] px-5 py-3 text-[9px] font-bold uppercase tracking-[0.25em] text-white/25">
+                    {text ? "Tap a style to copy" : "Type some text first"}
+                  </p>
+                  {fontStyles.map((s) => {
+                    const isCopied = copiedRowId === s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        onClick={() => selectStyle(s)}
+                        className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors ${
+                          isCopied
+                            ? "bg-[#3b82f6]/20 text-[#3b82f6]"
+                            : selectedStyleId === s.id
+                              ? "text-[#3b82f6] hover:bg-[#3b82f6]/10"
+                              : "text-white/60 hover:bg-[#3b82f6]/10"
+                        }`}
+                      >
+                        <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest">{s.name}</span>
+                        <span className="flex min-w-0 flex-1 items-center justify-end gap-3">
+                          <span className="truncate text-right text-sm text-white/70">{s.convert(previewSource)}</span>
+                          {isCopied ? (
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#3b82f6]" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5 shrink-0 text-white/25" />
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
