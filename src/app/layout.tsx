@@ -5,7 +5,7 @@ import { ToolHeader } from './components/ToolHeader';
 
 
 export const metadata: Metadata = {
-  title: "Instant Font | deVee Studio",
+  title: "Instant Font",
   description: "Instantly generate unique, aesthetic fonts for Instagram, TikTok, and more.",
   icons: [
     { rel: 'icon', url: '/favicon.ico' },
