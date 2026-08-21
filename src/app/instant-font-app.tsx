@@ -1,220 +1,162 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, Copy, Check, Type, RotateCcw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, Copy, RotateCcw, Search, Type } from "lucide-react";
+import { convert, decoStyles, fontStyles } from "./font-styles";
 
-// Font mappings
-const charMap = (text: string, getChar: (c: string) => string) => {
-  return text.split('').map(getChar).join('');
-};
+const SAMPLE = "Instant Font";
 
-const mappings = {
-  bold: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 119743);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 119737);
-    if (c >= '0' && c <= '9') return String.fromCodePoint(c.charCodeAt(0) + 120734);
-    return c;
-  },
-  italic: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 119795);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 119789);
-    return c;
-  },
-  boldItalic: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 119847);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 119841);
-    return c;
-  },
-  script: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 119899);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 119893);
-    return c;
-  },
-  boldScript: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 119951);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 119945);
-    return c;
-  },
-  fraktur: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 120003);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 119997);
-    return c;
-  },
-  boldFraktur: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 120055);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 120049);
-    return c;
-  },
-  doubleStruck: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 120107);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 120101);
-    if (c >= '0' && c <= '9') return String.fromCodePoint(c.charCodeAt(0) + 120744);
-    return c;
-  },
-  monospace: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 120367);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 120361);
-    if (c >= '0' && c <= '9') return String.fromCodePoint(c.charCodeAt(0) + 120764);
-    return c;
-  },
-  smallCaps: (c: string) => {
-    const map: Record<string, string> = {
-      'a': 'ᴀ', 'b': 'ʙ', 'c': 'ᴄ', 'd': 'ᴅ', 'e': 'ᴇ', 'f': 'ғ', 'g': 'ɢ', 'h': 'ʜ', 'i': 'ɪ',
-      'j': 'ᴊ', 'k': 'ᴋ', 'l': 'ʟ', 'm': 'ᴍ', 'n': 'ɴ', 'o': 'ᴏ', 'p': 'ᴘ', 'q': 'ǫ', 'r': 'ʀ',
-      's': 's', 't': 'ᴛ', 'u': 'ᴜ', 'v': 'ᴠ', 'w': 'ᴡ', 'x': 'x', 'y': 'ʏ', 'z': 'ᴢ'
-    };
-    return map[c] || c;
-  },
-  circled: (c: string) => {
-    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(c.charCodeAt(0) + 9333);
-    if (c >= 'a' && c <= 'z') return String.fromCodePoint(c.charCodeAt(0) + 9359);
-    if (c >= '1' && c <= '9') return String.fromCodePoint(c.charCodeAt(0) + 9263);
-    if (c === '0') return '⓪';
-    return c;
+type Row = { id: string; name: string; text: string };
+
+/** In-app browsers (Instagram, TikTok) often block the async clipboard API. */
+async function writeToClipboard(value: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    // fall through to the legacy path
   }
-};
-
-const fontStyles = [
-  { id: 'bold', name: 'Bold', mapper: mappings.bold },
-  { id: 'italic', name: 'Italic', mapper: mappings.italic },
-  { id: 'boldItalic', name: 'Bold Italic', mapper: mappings.boldItalic },
-  { id: 'script', name: 'Script', mapper: mappings.script },
-  { id: 'boldScript', name: 'Bold Script', mapper: mappings.boldScript },
-  { id: 'fraktur', name: 'Fraktur (Gothic)', mapper: mappings.fraktur },
-  { id: 'boldFraktur', name: 'Bold Fraktur', mapper: mappings.boldFraktur },
-  { id: 'doubleStruck', name: 'Double Struck', mapper: mappings.doubleStruck },
-  { id: 'monospace', name: 'Monospace', mapper: mappings.monospace },
-  { id: 'smallCaps', name: 'Small Caps', mapper: mappings.smallCaps },
-  { id: 'circled', name: 'Circled', mapper: mappings.circled }
-];
+  try {
+    const helper = document.createElement("textarea");
+    helper.value = value;
+    helper.setAttribute("readonly", "");
+    helper.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
+    document.body.appendChild(helper);
+    helper.select();
+    helper.setSelectionRange(0, value.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(helper);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export default function InstantFontApp() {
-  const [text, setText] = useState('');
-  const [selectedStyleId, setSelectedStyleId] = useState('bold');
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [text, setText] = useState("");
+  const [filter, setFilter] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const selectedStyle = fontStyles.find(s => s.id === selectedStyleId) || fontStyles[0];
-  const convertedText = charMap(text, selectedStyle.mapper);
+  const source = text || SAMPLE;
 
-  const handleCopy = () => {
-    if (!convertedText) return;
-    navigator.clipboard.writeText(convertedText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const rows = useMemo<Row[]>(() => {
+    const fonts = fontStyles.map((s) => ({ id: s.id, name: s.name, text: convert(s, source) }));
+    const decos = decoStyles.map((d) => ({ id: d.id, name: d.name, text: d.decorate(source) }));
+    const all = [...fonts, ...decos];
+    const q = filter.trim().toLowerCase();
+    return q ? all.filter((r) => r.name.toLowerCase().includes(q)) : all;
+  }, [source, filter]);
+
+  const copy = async (row: Row) => {
+    if (!(await writeToClipboard(row.text))) return;
+    setCopiedId(row.id);
+    setTimeout(() => setCopiedId((c) => (c === row.id ? null : c)), 1600);
   };
-
-  const clearText = () => {
-    setText('');
-    setSelectedStyleId('bold');
-  }
 
   return (
     <div className="flex flex-col min-h-screen font-sans" dir="ltr">
-      
-      {/* HEADER EXACTLY LIKE BPM CALCULATOR */}
+
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[#3b82f6]/10 rounded-full blur-[120px]" />
         <div className="absolute bottom-1/4 left-1/3 w-[400px] h-[400px] bg-[#3b82f6]/5 rounded-full blur-[100px]" />
       </div>
 
       <header className="w-full relative z-20 flex flex-col items-center shrink-0 mt-8 mb-6">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="Instant Font" className="w-[100px] h-[100px] mb-2 object-contain" />
         <h1 className="text-[10px] font-bold tracking-[0.5em] uppercase text-white/60">Instant Font</h1>
       </header>
 
-      {/* MAIN CONTENT EXACTLY LIKE BPM CALCULATOR */}
-      <main className="flex-1 flex items-center justify-center p-6 relative z-10">
+      <main className="flex-1 flex flex-col items-center p-6 pb-20 relative z-10">
         <div className="w-full max-w-xl bg-white/[0.03] backdrop-blur-3xl rounded-[2.5rem] p-6 md:p-10 border border-white/5 shadow-2xl relative z-20">
-          <div className="flex flex-col items-center gap-6 md:gap-8">
-            
-            <div className="flex flex-col items-center justify-center w-full">
-              {text ? (
-                <div className="flex flex-col items-center w-full">
-                  <div className="w-full min-h-[120px] bg-white/5 border border-white/10 rounded-2xl p-6 flex items-center justify-center text-center">
-                    <span className="text-xl md:text-2xl font-normal text-white break-words drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-                      {convertedText}
-                    </span>
+          <div className="flex flex-col gap-6">
+
+            {/* INPUT */}
+            <div className="relative w-full group">
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={3}
+                placeholder="Type your text here..."
+                className="w-full bg-[#151515] hover:bg-[#3b82f6]/5 border-2 border-dashed border-white/10 hover:border-[#3b82f6]/40 rounded-2xl p-6 text-base outline-none focus:border-[#3b82f6] transition-all duration-500 resize-none placeholder:text-transparent text-white text-center min-h-[120px] z-20 relative"
+              />
+              {!text && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <div className="w-14 h-14 rounded-full flex items-center justify-center bg-[#151515] group-hover:scale-105 transition-all mb-3">
+                    <Type className="w-6 h-6 text-[#3b82f6]" />
                   </div>
-                  
-                  <button 
-                    onClick={clearText}
-                    className="mt-6 flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all group"
-                  >
-                    <RotateCcw className="h-3 w-3 text-[#3b82f6] group-hover:rotate-[-45deg] transition-transform" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Clear</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="relative w-full group">
-                  <textarea
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder="Type your text here..."
-                    className="w-full bg-[#151515] hover:bg-[#3b82f6]/5 border-2 border-dashed border-white/10 hover:border-[#3b82f6]/40 rounded-2xl p-8 md:p-12 text-sm outline-none focus:border-[#3b82f6] transition-all duration-500 resize-none placeholder:text-transparent text-white text-center min-h-[180px] z-20 relative"
-                  />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none transition-all duration-500">
-                    <div className="w-20 h-20 rounded-full flex items-center justify-center transition-all bg-[#151515] group-hover:scale-105 mb-4">
-                      <Type className="w-8 h-8 text-[#3b82f6]" />
-                    </div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 text-center leading-relaxed">
-                      Type text to convert
-                    </p>
-                  </div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                    Type text to convert
+                  </p>
                 </div>
               )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex flex-1 items-center gap-2 rounded-xl bg-white/5 px-4 py-3 focus-within:bg-white/10 transition-colors">
+                <Search className="h-3.5 w-3.5 text-[#3b82f6] shrink-0" />
+                <input
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="SEARCH STYLE"
+                  className="w-full bg-transparent text-[10px] font-bold uppercase tracking-widest text-white/80 outline-none placeholder:text-white/25"
+                />
+              </div>
+              <button
+                onClick={() => { setText(""); setFilter(""); }}
+                className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all group shrink-0"
+              >
+                <RotateCcw className="h-3 w-3 text-[#3b82f6] group-hover:rotate-[-45deg] transition-transform" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Clear</span>
+              </button>
             </div>
 
             <div className="h-px w-full bg-white/5" />
 
-            {/* Font Style Dropdown (Like Segment Dropdown in BPM) */}
-            <div className="relative w-full">
-              <button
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex w-full items-center justify-between rounded-xl bg-white/5 px-5 py-4 text-[11px] font-bold uppercase tracking-widest transition-colors hover:bg-white/10"
-              >
-                <span className="text-white/40 uppercase">Style</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-white/80">{selectedStyle.name}</span>
-                  <ChevronDown className={`h-4 w-4 text-[#3b82f6] transition-transform ${isDropdownOpen ? "rotate-180" : ""}`} />
-                </div>
-              </button>
+            {/* RESULTS */}
+            <div className="flex flex-col gap-2">
+              <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/25 px-1">
+                {rows.length} Styles — Tap To Copy
+              </p>
 
-              {isDropdownOpen && (
-                <div className="absolute left-0 bottom-full z-20 mb-2 w-full max-h-64 overflow-y-auto overflow-x-hidden rounded-xl border border-white/10 bg-[#181818] shadow-2xl custom-scrollbar">
-                  {fontStyles.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => { setSelectedStyleId(s.id); setIsDropdownOpen(false); }}
-                      className={`w-full px-5 py-4 text-left text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-[#3b82f6]/10 ${selectedStyleId === s.id ? "text-[#3b82f6]" : "text-white/60"}`}
-                    >
-                      {charMap(s.name, s.mapper)}
-                    </button>
-                  ))}
-                </div>
+              {rows.map((row) => {
+                const isCopied = copiedId === row.id;
+                return (
+                  <button
+                    key={row.id}
+                    onClick={() => copy(row)}
+                    className={`w-full text-left rounded-2xl border px-5 py-4 transition-all ${
+                      isCopied
+                        ? "border-[#3b82f6]/50 bg-[#3b82f6]/10"
+                        : "border-white/5 bg-white/[0.03] hover:border-[#3b82f6]/30 hover:bg-white/[0.06]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-white/30 mb-1.5">
+                          {row.name}
+                        </p>
+                        <p className={`text-lg leading-relaxed break-words ${text ? "text-white" : "text-white/40"}`}>
+                          {row.text}
+                        </p>
+                      </div>
+                      <span className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-2 text-[9px] font-bold uppercase tracking-widest transition-colors ${
+                        isCopied ? "bg-[#3b82f6] text-white" : "bg-white/5 text-white/50"
+                      }`}>
+                        {isCopied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        {isCopied ? "Copied" : "Copy"}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+
+              {rows.length === 0 && (
+                <p className="text-center text-[10px] font-bold uppercase tracking-widest text-white/30 py-10">
+                  No style matches that search
+                </p>
               )}
             </div>
-
-            {/* Action Button (Like Analyze button in BPM) */}
-            <button
-              onClick={handleCopy}
-              disabled={!text}
-              className="w-full group relative overflow-hidden rounded-xl bg-[#3b82f6] py-5 text-xs font-black uppercase tracking-[0.2em] text-white transition-all hover:brightness-110 disabled:opacity-30 disabled:grayscale"
-            >
-              <div className="flex items-center justify-center gap-2">
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Copied to Clipboard!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    Copy Text
-                  </>
-                )}
-              </div>
-            </button>
 
           </div>
         </div>
