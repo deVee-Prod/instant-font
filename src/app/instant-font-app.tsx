@@ -89,25 +89,52 @@ export default function InstantFontApp() {
         <div className="relative flex-1 w-full rounded-[6px] bg-[#040407] overflow-hidden flex flex-col">
           <UnicornFrame mode={text.trim() ? 'editor' : 'hero'} />
 
-          <div className="relative z-10 flex flex-col flex-1 px-5 py-6 md:px-12 md:py-8 min-h-0 gap-4">
-            {/* Compact Architectural Title + Input Bar */}
+          <div className="relative z-10 flex flex-col flex-1 px-4 py-5 sm:px-5 sm:py-6 md:px-12 md:py-8 min-h-0 gap-3.5 sm:gap-4">
+            {/* Compact Icon + Title + Input Bar (Option 2 — zero badge pill) */}
             <div className="max-w-4xl w-full mx-auto space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[#040407]/80 border border-white/[0.11] text-[10px] text-white/55 mb-2">
-                    <span className="text-blue-400">•</span>
-                    Instagram · TikTok · Spotify Artist Bios
-                  </div>
-                  <h1 className="text-[24px] sm:text-[34px] font-medium tracking-[-0.03em] leading-[1.08] text-white">
-                    Aesthetic Fonts in One{' '}
-                    <span className="font-editorial font-normal text-[28px] sm:text-[40px] text-blue-50">
-                      Tap
-                    </span>
-                  </h1>
+              <div className="flex flex-col items-center text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo-sm.webp"
+                  alt="Instant Font"
+                  width={44}
+                  height={44}
+                  decoding="async"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover mb-2.5 select-none"
+                />
+                <h1 className="text-[26px] sm:text-[36px] font-medium tracking-[-0.03em] leading-[1.06] text-white">
+                  Instant{' '}
+                  <span className="font-editorial font-normal text-[31px] sm:text-[42px] text-blue-50">
+                    Font
+                  </span>
+                </h1>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                {/* Crisp Sharp Input Box */}
+                <div className="relative flex-1 flex items-center rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/60 transition-colors min-w-0">
+                  <input
+                    type="text"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Type text — tap any style to copy"
+                    aria-label="Text to convert into stylized fonts"
+                    className="w-full min-w-0 bg-transparent px-3.5 py-2.5 sm:py-3 text-[13.5px] sm:text-[14.5px] text-white placeholder:text-white/30 focus:outline-none"
+                  />
+                  {text && (
+                    <button
+                      type="button"
+                      onClick={() => setText('')}
+                      aria-label="Clear text"
+                      className="mr-2 p-1.5 rounded-[4px] text-white/40 hover:text-white hover:bg-white/[0.06] cursor-pointer shrink-0"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
 
                 {/* Filter Tabs */}
-                <div className="flex items-center gap-1 rounded-[5px] bg-[#0b0b0f]/95 border border-white/[0.1] p-1 self-start sm:self-end">
+                <div className="grid grid-cols-4 gap-1 rounded-[5px] bg-[#0b0b0f]/95 border border-white/[0.1] p-1 shrink-0">
                   {(
                     [
                       ['all', 'All'],
@@ -120,7 +147,7 @@ export default function InstantFontApp() {
                       key={key}
                       type="button"
                       onClick={() => setTab(key)}
-                      className={`px-2.5 py-1 rounded-[4px] font-mono text-[10px] transition-colors cursor-pointer ${
+                      className={`px-2 py-1.5 rounded-[4px] font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
                         tab === key
                           ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
                           : 'text-white/45 hover:text-white border border-transparent'
@@ -130,28 +157,6 @@ export default function InstantFontApp() {
                     </button>
                   ))}
                 </div>
-              </div>
-
-              {/* Crisp Sharp Input Box */}
-              <div className="relative flex items-center rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/60 transition-colors">
-                <input
-                  type="text"
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder="Type your text here — tap any font below to copy..."
-                  aria-label="Text to convert into stylized fonts"
-                  className="w-full bg-transparent px-4 py-3 sm:py-3.5 text-[14px] sm:text-[15px] text-white placeholder:text-white/30 focus:outline-none"
-                />
-                {text && (
-                  <button
-                    type="button"
-                    onClick={() => setText('')}
-                    aria-label="Clear text"
-                    className="mr-2.5 p-1.5 rounded-[4px] text-white/40 hover:text-white hover:bg-white/[0.06] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
             </div>
 
