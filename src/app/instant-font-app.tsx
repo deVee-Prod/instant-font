@@ -79,12 +79,12 @@ export default function InstantFontApp() {
 
   return (
     <div
-      className="relative z-10 min-h-[100dvh] bg-black text-[#f4f4f6] flex flex-col"
+      className="relative z-10 h-[100dvh] bg-black text-[#f4f4f6] flex flex-col overflow-hidden"
       dir="ltr"
     >
       <section
         aria-label="Instant Font Unicode Typography Studio"
-        className="h-[100dvh] min-h-[620px] w-full flex flex-col pt-[72px] px-3 pb-3 sm:px-5 sm:pb-5"
+        className="h-[100dvh] w-full flex flex-col pt-[72px] px-3 pb-3 sm:px-5 sm:pb-5"
       >
         <div className="relative flex-1 w-full rounded-[6px] bg-[#040407] overflow-hidden flex flex-col">
           <UnicornFrame mode={text.trim() ? 'editor' : 'hero'} />
@@ -236,59 +236,6 @@ export default function InstantFontApp() {
           </div>
         </div>
       </section>
-
-      {/* Discreet Below-the-Fold SEO Strip */}
-      <footer className="w-full bg-black border-t border-white/[0.07] px-6 py-14 sm:px-10">
-        <div className="max-w-5xl mx-auto space-y-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-[6px] bg-[#060609] border border-white/[0.08]">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-blue-400/90 mb-2">
-                01 · Live Grid Preview
-              </div>
-              <h2 className="text-[15px] font-medium text-white mb-1.5">
-                Compare Every Style Instantly
-              </h2>
-              <p className="text-[12px] text-white/45 leading-relaxed">
-                See your Instagram bio, TikTok caption, or track title rendered across all Unicode fonts simultaneously — tap once to copy straight to clipboard.
-              </p>
-            </div>
-            <div className="p-5 rounded-[6px] bg-[#060609] border border-white/[0.08]">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-blue-400/90 mb-2">
-                02 · Works Everywhere
-              </div>
-              <h2 className="text-[15px] font-medium text-white mb-1.5">
-                Instagram, TikTok, X &amp; Spotify
-              </h2>
-              <p className="text-[12px] text-white/45 leading-relaxed">
-                Built with pure Unicode glyphs and an in-app browser clipboard fallback so copy-paste works smoothly inside Instagram and TikTok mobile browsers.
-              </p>
-            </div>
-            <div className="p-5 rounded-[6px] bg-[#060609] border border-white/[0.08]">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-blue-400/90 mb-2">
-                03 · Save Favorites
-              </div>
-              <h2 className="text-[15px] font-medium text-white mb-1.5">
-                Pin Your Artist Brand Fonts
-              </h2>
-              <p className="text-[12px] text-white/45 leading-relaxed">
-                Star your go-to styles so your artist branding stays consistent across every release announcement, story, and caption.
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-6 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/35">
-            <span>Instant Font — Free Aesthetic Unicode Font Generator by deVee Studio</span>
-            <a
-              href="https://www.devee-music.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/50 hover:text-blue-400 transition-colors"
-            >
-              More Free Tools at devee-music.com →
-            </a>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
