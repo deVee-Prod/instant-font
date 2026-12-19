@@ -89,7 +89,7 @@ export default function InstantFontApp() {
         <div className="relative flex-1 w-full rounded-[6px] bg-[#040407] overflow-hidden flex flex-col">
           <UnicornFrame mode={text.trim() ? 'editor' : 'hero'} />
 
-          <div className="relative z-10 flex flex-col flex-1 px-4 py-5 sm:px-5 sm:py-6 md:px-12 md:py-8 min-h-0 gap-3.5 sm:gap-4">
+          <div className="relative z-10 flex flex-col flex-1 px-4 pt-8 pb-10 sm:px-5 sm:pt-9 sm:pb-11 md:px-12 md:pt-11 md:pb-14 min-h-0 gap-3.5 sm:gap-4">
             {/* Compact Icon + Title + Input Bar (Option 2 — zero badge pill) */}
             <div className="max-w-4xl w-full mx-auto space-y-3">
               <div className="flex flex-col items-center text-center">
