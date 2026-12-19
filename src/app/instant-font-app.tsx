@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, RotateCcw, Star } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, Copy, RotateCcw, Star } from 'lucide-react';
 import { fontStyles, type FontStyle } from './font-styles';
 import { UnicornFrame } from './components/UnicornFrame';
 
@@ -36,9 +36,11 @@ type FilterTab = 'all' | 'classic' | 'extra' | 'favorites';
 
 export default function InstantFontApp() {
   const [text, setText] = useState('');
+  const [isWorkspace, setIsWorkspace] = useState(false);
   const [tab, setTab] = useState<FilterTab>('all');
   const [favorites, setFavorites] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const workspaceInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -46,6 +48,12 @@ export default function InstantFontApp() {
       if (saved) setFavorites(JSON.parse(saved));
     } catch {}
   }, []);
+
+  const enterWorkspace = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setIsWorkspace(true);
+    setTimeout(() => workspaceInputRef.current?.focus(), 60);
+  };
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -87,33 +95,66 @@ export default function InstantFontApp() {
         className="h-[100dvh] w-full flex flex-col pt-[72px] px-3 pb-3 sm:px-5 sm:pb-5"
       >
         <div className="relative flex-1 w-full rounded-[6px] bg-[#040407] overflow-hidden flex flex-col">
-          <UnicornFrame mode={text.trim() ? 'editor' : 'hero'} />
+          <UnicornFrame mode={isWorkspace ? 'editor' : 'hero'} />
 
-          <div className="relative z-10 flex flex-col flex-1 px-4 pt-8 pb-10 sm:px-5 sm:pt-9 sm:pb-11 md:px-12 md:pt-11 md:pb-14 min-h-0 gap-3.5 sm:gap-4">
-            {/* Compact Icon + Title + Input Bar (Option 2 — zero badge pill) */}
-            <div className="max-w-4xl w-full mx-auto space-y-3">
-              <div className="flex flex-col items-center text-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/logo-sm.webp"
-                  alt="Instant Font"
-                  width={44}
-                  height={44}
-                  decoding="async"
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover mb-2.5 select-none"
+          {!isWorkspace ? (
+            /* ─────────────── HERO STATE (exact match to all 6 sibling tools) ─────────────── */
+            <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-5 sm:px-10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-sm.webp"
+                alt="Instant Font"
+                width={48}
+                height={48}
+                decoding="async"
+                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover mb-4 select-none"
+              />
+
+              <h1 className="text-[32px] sm:text-[50px] md:text-[56px] font-medium tracking-[-0.035em] leading-[1.06] text-white">
+                Instant{' '}
+                <span className="font-editorial font-normal text-[38px] sm:text-[56px] md:text-[64px] tracking-normal text-blue-50">
+                  Font
+                </span>
+              </h1>
+
+              <p className="mt-2.5 text-[12px] sm:text-[14px] text-white/45 max-w-[290px] sm:max-w-[380px] leading-snug">
+                Copy-paste fonts for IG &amp; TikTok.
+              </p>
+
+              {/* Clean architectural prompt bar + flat Go button */}
+              <form
+                onSubmit={enterWorkspace}
+                className="mt-6 w-full max-w-[360px] sm:max-w-[420px] flex items-center gap-1.5 p-1.5 rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/55 transition-colors"
+              >
+                <input
+                  type="text"
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder="Type your text…"
+                  aria-label="Type text to style"
+                  className="flex-1 min-w-0 bg-transparent px-3 py-2 text-[13.5px] sm:text-[14px] text-white placeholder:text-white/30 focus:outline-none"
                 />
-                <h1 className="text-[26px] sm:text-[36px] font-medium tracking-[-0.03em] leading-[1.06] text-white">
-                  Instant{' '}
-                  <span className="font-editorial font-normal text-[31px] sm:text-[42px] text-blue-50">
-                    Font
-                  </span>
-                </h1>
-              </div>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-[4px] bg-[#3b82f6] hover:bg-[#60a5fa] active:bg-[#2563eb] text-white text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+                >
+                  Go
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </form>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                {/* Crisp Sharp Input Box */}
+              <p className="mt-3.5 font-mono text-[9.5px] sm:text-[10px] tracking-[0.12em] uppercase text-white/30">
+                IG · TIKTOK · SPOTIFY · X
+              </p>
+            </div>
+          ) : (
+            /* ─────────────── ACTIVE WORKSPACE STATE ─────────────── */
+            <div className="relative z-10 flex flex-col flex-1 px-4 pt-8 pb-10 sm:px-5 sm:pt-9 sm:pb-11 md:px-12 md:pt-11 md:pb-16 min-h-0 gap-3.5">
+              {/* Top Controls Bar (no hero logo — identical rhythm to all sibling tools) */}
+              <div className="max-w-4xl w-full mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1 flex items-center rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/60 transition-colors min-w-0">
                   <input
+                    ref={workspaceInputRef}
                     type="text"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
@@ -133,107 +174,110 @@ export default function InstantFontApp() {
                   )}
                 </div>
 
-                {/* Filter Tabs */}
-                <div className="grid grid-cols-4 gap-1 rounded-[5px] bg-[#0b0b0f]/95 border border-white/[0.1] p-1 shrink-0">
-                  {(
-                    [
-                      ['all', 'All'],
-                      ['classic', 'Classic'],
-                      ['extra', 'More'],
-                      ['favorites', `★ ${favorites.length}`],
-                    ] as [FilterTab, string][]
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setTab(key)}
-                      className={`px-2 py-1.5 rounded-[4px] font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
-                        tab === key
-                          ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
-                          : 'text-white/45 hover:text-white border border-transparent'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Live Click-to-Copy Font Grid */}
-            <div className="flex-1 overflow-y-auto min-h-0 max-w-4xl w-full mx-auto pr-1">
-              {visibleStyles.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center text-white/35 text-[12px] py-10">
-                  No favorite fonts yet — click the star on any style to pin it here.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pb-2">
-                  {visibleStyles.map((style) => {
-                    const converted = style.convert(displaySource);
-                    const isCopied = copiedId === style.id;
-                    const isFav = favorites.includes(style.id);
-
-                    return (
-                      <div
-                        key={style.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => void handleCopyStyle(style)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            void handleCopyStyle(style);
-                          }
-                        }}
-                        className={`group rounded-[6px] p-3.5 border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
-                          isCopied
-                            ? 'bg-blue-500/20 border-blue-400/60'
-                            : 'bg-[#0b0b0f]/90 hover:bg-[#10121a] border-white/[0.09] hover:border-blue-400/40'
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex-1 sm:flex-initial grid grid-cols-4 gap-1 rounded-[5px] bg-[#0b0b0f]/95 border border-white/[0.1] p-1">
+                    {(
+                      [
+                        ['all', 'All'],
+                        ['classic', 'Classic'],
+                        ['extra', 'More'],
+                        ['favorites', `★ ${favorites.length}`],
+                      ] as [FilterTab, string][]
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setTab(key)}
+                        className={`px-2 py-1.5 rounded-[4px] font-mono text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
+                          tab === key
+                            ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
+                            : 'text-white/45 hover:text-white border border-transparent'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/40 truncate">
-                            {style.name}
-                          </span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={(e) => toggleFavorite(style.id, e)}
-                              aria-label={isFav ? 'Remove favorite' : 'Pin favorite'}
-                              className={`p-1 rounded-[3px] transition-colors cursor-pointer ${
-                                isFav
-                                  ? 'text-blue-400'
-                                  : 'text-white/20 hover:text-white/60'
-                              }`}
-                            >
-                              <Star className={`w-3 h-3 ${isFav ? 'fill-current' : ''}`} />
-                            </button>
-                            <span
-                              className={`font-mono text-[9.5px] flex items-center gap-1 ${
-                                isCopied ? 'text-blue-300' : 'text-white/30 group-hover:text-blue-300'
-                              }`}
-                            >
-                              {isCopied ? (
-                                <>
-                                  <Check className="w-3 h-3" /> Copied
-                                </>
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Click-to-Copy Font Grid */}
+              <div className="flex-1 overflow-y-auto min-h-0 max-w-4xl w-full mx-auto pr-1">
+                {visibleStyles.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center text-white/35 text-[12px] py-10">
+                    No favorite fonts yet — click the star on any style to pin it here.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pb-2">
+                    {visibleStyles.map((style) => {
+                      const converted = style.convert(displaySource);
+                      const isCopied = copiedId === style.id;
+                      const isFav = favorites.includes(style.id);
+
+                      return (
+                        <div
+                          key={style.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => void handleCopyStyle(style)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              void handleCopyStyle(style);
+                            }
+                          }}
+                          className={`group rounded-[6px] p-3.5 border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
+                            isCopied
+                              ? 'bg-blue-500/20 border-blue-400/60'
+                              : 'bg-[#0b0b0f]/90 hover:bg-[#10121a] border-white/[0.09] hover:border-blue-400/40'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/40 truncate">
+                              {style.name}
                             </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={(e) => toggleFavorite(style.id, e)}
+                                aria-label={isFav ? 'Remove favorite' : 'Pin favorite'}
+                                className={`p-1 rounded-[3px] transition-colors cursor-pointer ${
+                                  isFav
+                                    ? 'text-blue-400'
+                                    : 'text-white/20 hover:text-white/60'
+                                }`}
+                              >
+                                <Star className={`w-3 h-3 ${isFav ? 'fill-current' : ''}`} />
+                              </button>
+                              <span
+                                className={`font-mono text-[9.5px] flex items-center gap-1 ${
+                                  isCopied
+                                    ? 'text-blue-300'
+                                    : 'text-white/30 group-hover:text-blue-300'
+                                }`}
+                              >
+                                {isCopied ? (
+                                  <>
+                                    <Check className="w-3 h-3" /> Copied
+                                  </>
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="text-[16px] sm:text-[17px] text-white leading-snug break-words">
+                            {converted}
                           </div>
                         </div>
-
-                        <div className="text-[16px] sm:text-[17px] text-white leading-snug break-words">
-                          {converted}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </div>
