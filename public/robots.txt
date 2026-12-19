@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://instant-font.devee-music.com/sitemap.xml

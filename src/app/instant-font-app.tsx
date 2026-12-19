@@ -1,10 +1,12 @@
-"use client";
+'use client';
 
-import { Fragment, useMemo, useState } from "react";
-import { Check, ChevronDown, Copy, RotateCcw } from "lucide-react";
-import { fontStyles, type FontStyle } from "./font-styles";
+import { useEffect, useMemo, useState } from 'react';
+import { Check, Copy, RotateCcw, Star } from 'lucide-react';
+import { fontStyles, type FontStyle } from './font-styles';
+import { UnicornFrame } from './components/UnicornFrame';
 
-const PREVIEW_SAMPLE = "Abc 123";
+const SAMPLE_TEXT = 'New Single Out Now';
+const FAV_KEY = 'devee_instant_font_favs_v2';
 
 /** In-app browsers (Instagram, TikTok) often block the async clipboard API. */
 async function writeToClipboard(value: string): Promise<boolean> {
@@ -12,17 +14,17 @@ async function writeToClipboard(value: string): Promise<boolean> {
     await navigator.clipboard.writeText(value);
     return true;
   } catch {
-    // fall through to the legacy path
+    // fallback below
   }
   try {
-    const helper = document.createElement("textarea");
+    const helper = document.createElement('textarea');
     helper.value = value;
-    helper.setAttribute("readonly", "");
-    helper.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
+    helper.setAttribute('readonly', '');
+    helper.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
     document.body.appendChild(helper);
     helper.select();
     helper.setSelectionRange(0, value.length);
-    const ok = document.execCommand("copy");
+    const ok = document.execCommand('copy');
     document.body.removeChild(helper);
     return ok;
   } catch {
@@ -30,180 +32,258 @@ async function writeToClipboard(value: string): Promise<boolean> {
   }
 }
 
+type FilterTab = 'all' | 'classic' | 'extra' | 'favorites';
+
 export default function InstantFontApp() {
-  const [text, setText] = useState("");
-  const [selectedStyleId, setSelectedStyleId] = useState(fontStyles[0].id);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [copiedRowId, setCopiedRowId] = useState<string | null>(null);
+  const [text, setText] = useState('');
+  const [tab, setTab] = useState<FilterTab>('all');
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const selectedStyle = fontStyles.find((s) => s.id === selectedStyleId) ?? fontStyles[0];
-  const convertedText = useMemo(() => selectedStyle.convert(text), [selectedStyle, text]);
-  const previewSource = text.trim().slice(0, 12) || PREVIEW_SAMPLE;
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(FAV_KEY);
+      if (saved) setFavorites(JSON.parse(saved));
+    } catch {}
+  }, []);
 
-  const handleCopy = async () => {
-    if (!convertedText) return;
-    if (!(await writeToClipboard(convertedText))) return;
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const toggleFavorite = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
   };
 
-  /** Picking a style copies it straight away — no second click needed. */
-  const selectStyle = async (style: FontStyle) => {
-    setSelectedStyleId(style.id);
+  const displaySource = text.trim() || SAMPLE_TEXT;
 
-    if (!text || !(await writeToClipboard(style.convert(text)))) {
-      setIsDropdownOpen(false);
-      return;
-    }
+  const visibleStyles = useMemo(() => {
+    if (tab === 'classic') return fontStyles.filter((s) => s.group === 'classic');
+    if (tab === 'extra') return fontStyles.filter((s) => s.group === 'extra');
+    if (tab === 'favorites') return fontStyles.filter((s) => favorites.includes(s.id));
+    return fontStyles;
+  }, [tab, favorites]);
 
-    setCopiedRowId(style.id);
-    setCopied(true);
+  const handleCopyStyle = async (style: FontStyle) => {
+    const output = style.convert(displaySource);
+    const ok = await writeToClipboard(output);
+    if (!ok) return;
+    setCopiedId(style.id);
     setTimeout(() => {
-      setCopiedRowId(null);
-      setIsDropdownOpen(false);
-    }, 700);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const clearText = () => {
-    setText("");
-    setSelectedStyleId(fontStyles[0].id);
-    setIsDropdownOpen(false);
+      setCopiedId((cur) => (cur === style.id ? null : cur));
+    }, 1600);
   };
 
   return (
-    <div className="flex flex-col min-h-screen font-sans" dir="ltr">
+    <div
+      className="relative z-10 min-h-[100dvh] bg-black text-[#f4f4f6] flex flex-col"
+      dir="ltr"
+    >
+      <section
+        aria-label="Instant Font Unicode Typography Studio"
+        className="h-[100dvh] min-h-[620px] w-full flex flex-col pt-[72px] px-3 pb-3 sm:px-5 sm:pb-5"
+      >
+        <div className="relative flex-1 w-full rounded-[6px] bg-[#040407] overflow-hidden flex flex-col">
+          <UnicornFrame mode={text.trim() ? 'editor' : 'hero'} />
 
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[#3b82f6]/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 left-1/3 w-[400px] h-[400px] bg-[#3b82f6]/5 rounded-full blur-[100px]" />
-      </div>
+          <div className="relative z-10 flex flex-col flex-1 px-5 py-6 md:px-12 md:py-8 min-h-0 gap-4">
+            {/* Compact Architectural Title + Input Bar */}
+            <div className="max-w-4xl w-full mx-auto space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[#040407]/80 border border-white/[0.11] text-[10px] text-white/55 mb-2">
+                    <span className="text-blue-400">•</span>
+                    Instagram · TikTok · Spotify Artist Bios
+                  </div>
+                  <h1 className="text-[24px] sm:text-[34px] font-medium tracking-[-0.03em] leading-[1.08] text-white">
+                    Aesthetic Fonts in One{' '}
+                    <span className="font-editorial font-normal text-[28px] sm:text-[40px] text-blue-50">
+                      Tap
+                    </span>
+                  </h1>
+                </div>
 
-      <header className="w-full relative z-20 flex flex-col items-center shrink-0 mt-8 mb-6">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="Instant Font" className="w-[100px] h-[100px] mb-2 object-contain" />
-        <h1 className="text-[10px] font-bold tracking-[0.5em] uppercase text-white/60">Instant Font</h1>
-      </header>
+                {/* Filter Tabs */}
+                <div className="flex items-center gap-1 rounded-[5px] bg-[#0b0b0f]/95 border border-white/[0.1] p-1 self-start sm:self-end">
+                  {(
+                    [
+                      ['all', 'All'],
+                      ['classic', 'Classic'],
+                      ['extra', 'More'],
+                      ['favorites', `★ ${favorites.length}`],
+                    ] as [FilterTab, string][]
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setTab(key)}
+                      className={`px-2.5 py-1 rounded-[4px] font-mono text-[10px] transition-colors cursor-pointer ${
+                        tab === key
+                          ? 'bg-blue-500/20 text-blue-300 border border-blue-400/40'
+                          : 'text-white/45 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-      <main className="flex-1 flex items-center justify-center p-6 relative z-10">
-        <div className="w-full max-w-xl bg-white/[0.03] backdrop-blur-3xl rounded-[2.5rem] p-6 md:p-10 border border-white/5 shadow-2xl relative z-20">
-          <div className="flex flex-col items-center gap-6">
-
-            {/* Input — stays mounted so typing is never interrupted */}
-            <div className="w-full">
-              <label className="mb-2 block px-1 text-[9px] font-bold uppercase tracking-[0.3em] text-white/25">
-                Your Text
-              </label>
-              <textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                rows={2}
-                autoFocus
-                placeholder="Type your text here..."
-                className="w-full bg-[#151515] hover:bg-[#3b82f6]/5 border-2 border-dashed border-white/10 hover:border-[#3b82f6]/40 rounded-2xl p-5 text-base outline-none focus:border-[#3b82f6] transition-all duration-500 resize-none text-white text-center min-h-[96px] placeholder:text-gray-600"
-              />
+              {/* Crisp Sharp Input Box */}
+              <div className="relative flex items-center rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/60 transition-colors">
+                <input
+                  type="text"
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder="Type your text here — tap any font below to copy..."
+                  aria-label="Text to convert into stylized fonts"
+                  className="w-full bg-transparent px-4 py-3 sm:py-3.5 text-[14px] sm:text-[15px] text-white placeholder:text-white/30 focus:outline-none"
+                />
+                {text && (
+                  <button
+                    type="button"
+                    onClick={() => setText('')}
+                    aria-label="Clear text"
+                    className="mr-2.5 p-1.5 rounded-[4px] text-white/40 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Style dropdown — every row previews the typed text in that style */}
-            <div className="relative w-full">
-              <button
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex w-full items-center justify-between rounded-xl bg-white/5 px-5 py-4 text-[11px] font-bold uppercase tracking-widest transition-colors hover:bg-white/10"
-              >
-                <span className="text-white/40 uppercase">Style</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-white/80">{selectedStyle.name}</span>
-                  <ChevronDown className={`h-4 w-4 text-[#3b82f6] transition-transform ${isDropdownOpen ? "rotate-180" : ""}`} />
+            {/* Live Click-to-Copy Font Grid */}
+            <div className="flex-1 overflow-y-auto min-h-0 max-w-4xl w-full mx-auto pr-1">
+              {visibleStyles.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center text-white/35 text-[12px] py-10">
+                  No favorite fonts yet — click the star on any style to pin it here.
                 </div>
-              </button>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pb-2">
+                  {visibleStyles.map((style) => {
+                    const converted = style.convert(displaySource);
+                    const isCopied = copiedId === style.id;
+                    const isFav = favorites.includes(style.id);
 
-              {isDropdownOpen && (
-                <div className="absolute left-0 top-full z-30 mt-2 w-full max-h-72 overflow-y-auto overflow-x-hidden rounded-xl border border-white/10 bg-[#181818] shadow-2xl custom-scrollbar">
-                  <p className="sticky top-0 z-10 bg-[#181818] px-5 py-3 text-[9px] font-bold uppercase tracking-[0.25em] text-white/25">
-                    {text ? "Tap a style to copy" : "Type some text first"}
-                  </p>
-                  {fontStyles.map((s, i) => {
-                    const isCopied = copiedRowId === s.id;
-                    const startsExtras = s.group === "extra" && fontStyles[i - 1]?.group === "classic";
                     return (
-                      <Fragment key={s.id}>
-                      {startsExtras && (
-                        <p className="border-t border-white/5 px-5 pb-2 pt-4 text-[9px] font-bold uppercase tracking-[0.25em] text-white/25">
-                          More Styles
-                        </p>
-                      )}
-                      <button
-                        onClick={() => selectStyle(s)}
-                        className={`flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors ${
+                      <div
+                        key={style.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => void handleCopyStyle(style)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            void handleCopyStyle(style);
+                          }
+                        }}
+                        className={`group rounded-[6px] p-3.5 border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 select-none ${
                           isCopied
-                            ? "bg-[#3b82f6]/20 text-[#3b82f6]"
-                            : selectedStyleId === s.id
-                              ? "text-[#3b82f6] hover:bg-[#3b82f6]/10"
-                              : "text-white/60 hover:bg-[#3b82f6]/10"
+                            ? 'bg-blue-500/20 border-blue-400/60'
+                            : 'bg-[#0b0b0f]/90 hover:bg-[#10121a] border-white/[0.09] hover:border-blue-400/40'
                         }`}
                       >
-                        <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest">{s.name}</span>
-                        <span className="flex min-w-0 flex-1 items-center justify-end gap-3">
-                          <span className="truncate text-right text-sm text-white/70">{s.convert(previewSource)}</span>
-                          {isCopied ? (
-                            <Check className="h-3.5 w-3.5 shrink-0 text-[#3b82f6]" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5 shrink-0 text-white/25" />
-                          )}
-                        </span>
-                      </button>
-                      </Fragment>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/40 truncate">
+                            {style.name}
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={(e) => toggleFavorite(style.id, e)}
+                              aria-label={isFav ? 'Remove favorite' : 'Pin favorite'}
+                              className={`p-1 rounded-[3px] transition-colors cursor-pointer ${
+                                isFav
+                                  ? 'text-blue-400'
+                                  : 'text-white/20 hover:text-white/60'
+                              }`}
+                            >
+                              <Star className={`w-3 h-3 ${isFav ? 'fill-current' : ''}`} />
+                            </button>
+                            <span
+                              className={`font-mono text-[9.5px] flex items-center gap-1 ${
+                                isCopied ? 'text-blue-300' : 'text-white/30 group-hover:text-blue-300'
+                              }`}
+                            >
+                              {isCopied ? (
+                                <>
+                                  <Check className="w-3 h-3" /> Copied
+                                </>
+                              ) : (
+                                <Copy className="w-3 h-3" />
+                              )}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="text-[16px] sm:text-[17px] text-white leading-snug break-words">
+                          {converted}
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
               )}
             </div>
-
-            {/* Result */}
-            <div className="w-full min-h-[110px] bg-white/5 border border-white/10 rounded-2xl p-6 flex items-center justify-center text-center">
-              {text ? (
-                <span className="text-xl md:text-2xl font-normal text-white break-all drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-                  {convertedText}
-                </span>
-              ) : (
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-600">
-                  Your styled text appears here
-                </span>
-              )}
-            </div>
-
-            <button
-              onClick={handleCopy}
-              disabled={!text}
-              className="w-full group relative overflow-hidden rounded-xl bg-[#3b82f6] py-5 text-xs font-black uppercase tracking-[0.2em] text-white transition-all hover:brightness-110 disabled:opacity-30 disabled:grayscale"
-            >
-              <div className="flex items-center justify-center gap-2">
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Copied to Clipboard!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    Copy Text
-                  </>
-                )}
-              </div>
-            </button>
-
-            <button
-              onClick={clearText}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all group"
-            >
-              <RotateCcw className="h-3 w-3 text-[#3b82f6] group-hover:rotate-[-45deg] transition-transform" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Clear</span>
-            </button>
-
           </div>
         </div>
-      </main>
+      </section>
+
+      {/* Discreet Below-the-Fold SEO Strip */}
+      <footer className="w-full bg-black border-t border-white/[0.07] px-6 py-14 sm:px-10">
+        <div className="max-w-5xl mx-auto space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-5 rounded-[6px] bg-[#060609] border border-white/[0.08]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-blue-400/90 mb-2">
+                01 · Live Grid Preview
+              </div>
+              <h2 className="text-[15px] font-medium text-white mb-1.5">
+                Compare Every Style Instantly
+              </h2>
+              <p className="text-[12px] text-white/45 leading-relaxed">
+                See your Instagram bio, TikTok caption, or track title rendered across all Unicode fonts simultaneously — tap once to copy straight to clipboard.
+              </p>
+            </div>
+            <div className="p-5 rounded-[6px] bg-[#060609] border border-white/[0.08]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-blue-400/90 mb-2">
+                02 · Works Everywhere
+              </div>
+              <h2 className="text-[15px] font-medium text-white mb-1.5">
+                Instagram, TikTok, X &amp; Spotify
+              </h2>
+              <p className="text-[12px] text-white/45 leading-relaxed">
+                Built with pure Unicode glyphs and an in-app browser clipboard fallback so copy-paste works smoothly inside Instagram and TikTok mobile browsers.
+              </p>
+            </div>
+            <div className="p-5 rounded-[6px] bg-[#060609] border border-white/[0.08]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-blue-400/90 mb-2">
+                03 · Save Favorites
+              </div>
+              <h2 className="text-[15px] font-medium text-white mb-1.5">
+                Pin Your Artist Brand Fonts
+              </h2>
+              <p className="text-[12px] text-white/45 leading-relaxed">
+                Star your go-to styles so your artist branding stays consistent across every release announcement, story, and caption.
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/35">
+            <span>Instant Font — Free Aesthetic Unicode Font Generator by deVee Studio</span>
+            <a
+              href="https://www.devee-music.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/50 hover:text-blue-400 transition-colors"
+            >
+              More Free Tools at devee-music.com →
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
