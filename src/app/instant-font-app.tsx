@@ -136,10 +136,10 @@ export default function InstantFontApp() {
                 />
                 <button
                   type="submit"
-                  className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-[4px] bg-[#3b82f6] hover:bg-[#60a5fa] active:bg-[#2563eb] text-white text-[12px] sm:text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+                  className="group px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-[4px] bg-gradient-to-b from-[#60a5fa] to-[#2563eb] hover:from-[#93c5fd] hover:to-[#3b82f6] border border-blue-200/35 text-white text-[12px] sm:text-[12.5px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_0_rgba(0,0,0,0.45)] active:translate-y-[1px] transition-all duration-150 cursor-pointer shrink-0 flex items-center gap-1"
                 >
                   Go
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-[1px]" />
                 </button>
               </form>
 
