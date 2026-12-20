@@ -219,13 +219,14 @@ export function UnicornFrame({ mode = 'editor', className = '' }: UnicornFramePr
       const targetX = pointerRef.current.active && !isMobile ? pointerRef.current.x : orbitX;
       const targetY = pointerRef.current.active && !isMobile ? pointerRef.current.y : orbitY;
 
-      smoothPointerRef.current.x += (targetX - smoothPointerRef.current.x) * 0.035;
-      smoothPointerRef.current.y += (targetY - smoothPointerRef.current.y) * 0.035;
+      const ease = pointerRef.current.active && !isMobile ? 0.16 : 0.045;
+      smoothPointerRef.current.x += (targetX - smoothPointerRef.current.x) * ease;
+      smoothPointerRef.current.y += (targetY - smoothPointerRef.current.y) * ease;
 
       const hx = smoothPointerRef.current.x * width;
       const hy = smoothPointerRef.current.y * height;
-      const tailX = (smoothPointerRef.current.x - 0.26) * width;
-      const tailY = (smoothPointerRef.current.y + 0.16) * height;
+      const tailX = (smoothPointerRef.current.x - 0.13) * width;
+      const tailY = (smoothPointerRef.current.y + 0.08) * height;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -242,11 +243,11 @@ export function UnicornFrame({ mode = 'editor', className = '' }: UnicornFramePr
         4,
         hx - width * 0.06,
         hy + height * 0.04,
-        Math.max(width, height) * (isMobile ? 0.58 : 0.42)
+        Math.max(width, height) * (isMobile ? 0.52 : 0.21)
       );
-      gHead.addColorStop(0, `rgba(147, 197, 253, ${(0.14 * sweepScale).toFixed(3)})`);
-      gHead.addColorStop(0.24, `rgba(59, 130, 246, ${(0.08 * sweepScale).toFixed(3)})`);
-      gHead.addColorStop(0.58, `rgba(29, 78, 216, ${(0.025 * sweepScale).toFixed(3)})`);
+      gHead.addColorStop(0, `rgba(147, 197, 253, ${(0.095 * sweepScale).toFixed(3)})`);
+      gHead.addColorStop(0.24, `rgba(59, 130, 246, ${(0.05 * sweepScale).toFixed(3)})`);
+      gHead.addColorStop(0.58, `rgba(29, 78, 216, ${(0.015 * sweepScale).toFixed(3)})`);
       gHead.addColorStop(1, 'rgba(4, 4, 7, 0)');
       ctx.fillStyle = gHead;
       ctx.fillRect(0, 0, width, height);
@@ -257,10 +258,10 @@ export function UnicornFrame({ mode = 'editor', className = '' }: UnicornFramePr
         8,
         tailX,
         tailY,
-        Math.max(width, height) * 0.42
+        Math.max(width, height) * (isMobile ? 0.36 : 0.19)
       );
-      gTail.addColorStop(0, `rgba(37, 99, 235, ${(0.05 * sweepScale).toFixed(3)})`);
-      gTail.addColorStop(0.55, `rgba(30, 58, 138, ${(0.015 * sweepScale).toFixed(3)})`);
+      gTail.addColorStop(0, `rgba(37, 99, 235, ${(0.032 * sweepScale).toFixed(3)})`);
+      gTail.addColorStop(0.55, `rgba(30, 58, 138, ${(0.009 * sweepScale).toFixed(3)})`);
       gTail.addColorStop(1, 'rgba(4, 4, 7, 0)');
       ctx.fillStyle = gTail;
       ctx.fillRect(0, 0, width, height);
@@ -305,13 +306,13 @@ export function UnicornFrame({ mode = 'editor', className = '' }: UnicornFramePr
             }
           }
 
-          const rx = (x - hx) / (width * (isMobile ? 0.34 : 0.22));
-          const ry = (y - hy) / (height * (isMobile ? 0.24 : 0.32));
+          const rx = (x - hx) / (width * (isMobile ? 0.32 : 0.115));
+          const ry = (y - hy) / (height * (isMobile ? 0.22 : 0.17));
           const dHead = Math.hypot(rx, ry);
 
           if (dHead < 1.12) {
             const wakeIntensity =
-              Math.pow(Math.max(0, 1 - dHead / 1.12), 1.45) * (isHero ? 0.32 : 0.15);
+              Math.pow(Math.max(0, 1 - dHead / 1.12), 1.45) * (isHero ? (isMobile ? 0.28 : 0.24) : 0.12);
             if (wakeIntensity > alpha) {
               alpha = wakeIntensity;
               rgb =
