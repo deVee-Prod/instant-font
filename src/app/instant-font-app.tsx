@@ -124,7 +124,7 @@ export default function InstantFontApp() {
               {/* Clean architectural prompt bar + flat Go button */}
               <form
                 onSubmit={enterWorkspace}
-                className="mt-6 w-full max-w-[360px] sm:max-w-[420px] flex items-center gap-1.5 p-1.5 rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/55 transition-colors"
+                className="mt-6 w-full max-w-[268px] sm:max-w-[400px] flex items-center gap-1 p-1 sm:p-1.5 rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/55 transition-colors"
               >
                 <input
                   type="text"
@@ -132,11 +132,11 @@ export default function InstantFontApp() {
                   onChange={(e) => setText(e.target.value)}
                   placeholder="Type your text…"
                   aria-label="Type text to style"
-                  className="flex-1 min-w-0 bg-transparent px-3 py-2 text-[13.5px] sm:text-[14px] text-white placeholder:text-white/30 focus:outline-none"
+                  className="flex-1 min-w-0 bg-transparent px-2.5 sm:px-3 py-1.5 sm:py-2 text-[13px] sm:text-[14px] text-white placeholder:text-white/30 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-[4px] bg-[#3b82f6] hover:bg-[#60a5fa] active:bg-[#2563eb] text-white text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+                  className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-[4px] bg-[#3b82f6] hover:bg-[#60a5fa] active:bg-[#2563eb] text-white text-[12px] sm:text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 flex items-center gap-1"
                 >
                   Go
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -149,7 +149,7 @@ export default function InstantFontApp() {
             </div>
           ) : (
             /* ─────────────── ACTIVE WORKSPACE STATE ─────────────── */
-            <div className="relative z-10 flex flex-col flex-1 px-4 pt-8 pb-10 sm:px-5 sm:pt-9 sm:pb-11 md:px-12 md:pt-11 md:pb-16 min-h-0 gap-3.5">
+            <div className="relative z-10 flex flex-col flex-1 px-6 pt-8 pb-10 sm:px-8 sm:pt-9 sm:pb-11 md:px-12 md:pt-11 md:pb-16 min-h-0 gap-3.5">
               {/* Top Controls Bar (no hero logo — identical rhythm to all sibling tools) */}
               <div className="max-w-4xl w-full mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1 flex items-center rounded-[6px] bg-[#0b0b0f]/95 border border-white/[0.12] focus-within:border-blue-400/60 transition-colors min-w-0">
