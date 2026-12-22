@@ -48,13 +48,19 @@ export const metadata: Metadata = {
     description: "One-tap copy & paste stylish fonts for Instagram, TikTok, and artist profiles.",
     images: ["/twitter-image.png"],
   },
+  manifest: "/site.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Fonts",
+    statusBarStyle: "black-translucent",
+  },
   icons: [
-    { rel: "icon", url: "/favicon.ico" },
-    { rel: "icon", url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
-    { rel: "icon", url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
-    { rel: "icon", url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
-    { rel: "icon", url: "/favicon.png", sizes: "512x512", type: "image/png" },
-    { rel: "apple-touch-icon", url: "/apple-touch-icon.png", sizes: "512x512", type: "image/png" },
+    { rel: "icon", url: "/favicon-v2.ico" },
+    { rel: "icon", url: "/favicon-48-v2.png", sizes: "48x48", type: "image/png" },
+    { rel: "icon", url: "/favicon-32-v2.png", sizes: "32x32", type: "image/png" },
+    { rel: "icon", url: "/favicon-192-v2.png", sizes: "192x192", type: "image/png" },
+    { rel: "icon", url: "/favicon-512-v2.png", sizes: "512x512", type: "image/png" },
+    { rel: "apple-touch-icon", url: "/apple-touch-icon-v3.png", sizes: "180x180", type: "image/png" },
   ],
 };
 
