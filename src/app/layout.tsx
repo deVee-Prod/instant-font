@@ -21,9 +21,9 @@ const SITE_URL = "https://instant-font.devee-music.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Instant Font — Free Instagram & TikTok Aesthetic Font Generator | deVee",
+  title: "Instant Font — Copy & Paste IG & TikTok Fonts Free | deVee",
   description:
-    "Generate aesthetic copy-and-paste Unicode fonts for Instagram bios, TikTok captions, Spotify profiles, and release posts. Live grid preview, favorites, 100% free.",
+    "Generate stylish copy-and-paste Unicode fonts for Instagram bios, TikTok captions, Spotify profiles, and music promos. Instant live preview, 100% free.",
   keywords: [
     "instagram font generator",
     "tiktok fonts copy paste",
@@ -71,17 +71,68 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "SoftwareApplication",
-      name: "Instant Font",
-      url: SITE_URL,
-      applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Any (Web Browser)",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      description:
-        "Free aesthetic Unicode font generator for Instagram bios, TikTok captions, and music release posts with instant one-tap copy.",
-      creator: { "@type": "Organization", name: "deVee Studio", url: "https://www.devee-music.com" },
+      "@type": "WebSite",
+      "@id": "https://instant-font.devee-music.com/#website",
+      "name": "deVee Music",
+      "alternateName": "Instant Font by deVee",
+      "url": "https://instant-font.devee-music.com/"
     },
-  ],
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://instant-font.devee-music.com/#app",
+      "name": "Instant Font",
+      "url": "https://instant-font.devee-music.com/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (Web Browser)",
+      "browserRequirements": "Requires modern HTML5 browser",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Generate stylish copy-and-paste Unicode fonts for Instagram bios, TikTok captions, Spotify profiles, and music promos. Instant live preview, 100% free.",
+      "featureList": [
+        "Instant live preview across dozens of aesthetic Unicode text styles",
+        "One-tap copy and paste for Instagram bios, TikTok captions, X, and Spotify",
+        "Category filters and saved favorites for fast artist promo posts",
+        "Works on iOS, Android, macOS, and Windows with no app install",
+        "100% free with zero sign-up required"
+      ],
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "deVee Music",
+        "url": "https://www.devee-music.com/"
+      },
+      "creator": {
+        "@type": "Organization",
+        "name": "deVee Studio",
+        "url": "https://www.devee-music.com"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://instant-font.devee-music.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do copy-and-paste fonts work on Instagram and TikTok?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Instant Font maps your text into standard Unicode mathematical and stylized characters that paste cleanly into Instagram bios, TikTok captions, Spotify artist bios, and YouTube titles."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Instant Font free to use on mobile and desktop?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Type your text once, preview all styles live, and tap any font to copy it instantly on iPhone, Android, or desktop."
+          }
+        }
+      ]
+    }
+  ]
 };
 
 export default function RootLayout({
