@@ -21,7 +21,7 @@ const SITE_URL = "https://instant-font.devee-music.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Instant Font — Copy & Paste IG & TikTok Fonts Free | deVee",
+  title: "Instant Font — Free Copy & Paste IG & TikTok Fonts",
   description:
     "Generate stylish copy-and-paste Unicode fonts for Instagram bios, TikTok captions, Spotify profiles, and music promos. Instant live preview, 100% free.",
   keywords: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "Instant Font by deVee",
+    siteName: "Instant Font",
     title: "Instant Font — Free Aesthetic Font Generator for Instagram & TikTok",
     description:
       "Type once, preview across dozens of stylish Unicode fonts live, and tap to copy for Instagram, TikTok, and artist bios.",
